@@ -1,45 +1,27 @@
 "use client";
-import { ReactNode } from "react";
-import { getDefaultWallets, RainbowKitProvider } from "@rainbow-me/rainbowkit";
-import { configureChains, createConfig, WagmiConfig } from "wagmi";
-import { jsonRpcProvider } from "wagmi/providers/jsonRpc";
-import { publicProvider } from "wagmi/providers/public";
-import { baseSePolia } from "./utils/chains";
 
-const { connectors } = getDefaultWallets({
+import React, { ReactNode } from "react";
+import { RainbowKitProvider, getDefaultConfig } from "@rainbow-me/rainbowkit";
+import { WagmiProvider } from "wagmi";
+import { baseSepolia } from "wagmi/chains";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+// RainbowKit + Wagmi unified config (v2+ syntax)
+const config = getDefaultConfig({
   appName: "BaseBadge",
   projectId: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID || "",
+  chains: [baseSepolia],
+  ssr: true, // for Next.js
 });
 
-const { chains, publicClient } = configureChains(
-  [baseSePolia],
-  [
-    jsonRpcProvider({
-      rpc: (chain) => {
-        if (chain.id === baseSePolia.id)
-          return {
-            http:
-              process.env.NEXT_PUBLIC_BASE_RPC || "https://sepolia.base.org",
-          };
-        return { http: chain.rpcUrls.default.http[0] };
-      },
-    }),
-    publicProvider(),
-  ]
-);
-
-const wagmiConfig = createConfig({
-  autoConnect: true,
-  connectors,
-  publicClient,
-});
+const queryClient = new QueryClient();
 
 export default function Providers({ children }: { children: ReactNode }) {
   return (
-    <WagmiConfig config={wagmiConfig}>
-      <RainbowKitProvider chains={chains} modalSize="compact">
-        {children}
-      </RainbowKitProvider>
-    </WagmiConfig>
+    <WagmiProvider config={config}>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider>{children}</RainbowKitProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
   );
 }
