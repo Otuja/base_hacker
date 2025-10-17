@@ -1,0 +1,6 @@
+export const NFT_ABI = [
+  "function balanceOf(address owner) view returns (uint256)",
+  "function tokenOfOwnerByIndex(address owner, uint256 index) view returns (uint256)",
+  "function tokenURI(uint256 tokenId) view returns (string)",
+  "function mintBadge(address to, string memory metadataURI) external",
+];
